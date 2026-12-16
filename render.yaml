@@ -1,0 +1,26 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: regulatory-rag
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: EMBED_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CLAUDE_MODEL
+        value: claude-sonnet-5-5
+      - key: EMBED_BASE_URL
+        value: https://api.voyageai.com/v1
+      - key: EMBED_MODEL
+        value: voyage-3.5-lite
+      - key: EMBED_DIM
+        value: "1024"
+      - key: VECTOR_STORE
+        value: pgvector
+      - key: COLLECTION
+        value: federal_register_chunks

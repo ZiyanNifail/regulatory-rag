@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root { --accent: {{ACCENT}}; --bg: #f7f7f5; --card: #fff; --text: #1d1d1f; --muted: #6e6e73; --line: #e5e5e2; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111113; --card: #1c1c1f; --text: #f2f2f2; --muted: #9a9aa0; --line: #2c2c30; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  header h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); margin-right: 6px; }
+  form { margin-top: 28px; display: grid; gap: 10px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  textarea { width: 100%; min-height: 76px; resize: vertical; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
+  select { padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; max-width: 100%; }
+  button { padding: 11px 20px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .examples button { background: transparent; color: var(--accent); border: 1px solid var(--line); font-weight: 500; padding: 6px 12px; font-size: 14px; }
+  #answer { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; white-space: pre-wrap; display: none; }
+  #answer sup { color: var(--accent); font-weight: 600; }
+  #sources { margin-top: 18px; display: grid; gap: 10px; }
+  .src { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .src a { color: var(--text); font-weight: 600; text-decoration: none; }
+  .src a:hover { color: var(--accent); }
+  .src .meta { color: var(--muted); font-size: 12px; margin: 4px 0; }
+  .src p { margin: 4px 0 0; color: var(--muted); }
+  footer { margin-top: 48px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="badge">RAG demo</span><span class="badge" id="stats"></span>
+    <h1>{{TITLE}}</h1>
+    <p>{{TAGLINE}}</p>
+  </header>
+
+  <form id="ask">
+    <textarea id="q" placeholder="Ask a question..." required minlength="3" maxlength="1000"></textarea>
+    <div class="row" id="filters"></div>
+    <div class="row"><button id="go" type="submit">Ask</button></div>
+    <div class="examples" id="examples"></div>
+  </form>
+
+  <div id="answer"></div>
+  <div id="sources"></div>
+
+  <footer>{{FOOTER}}</footer>
+</main>
+<script>
+const EXAMPLES = {{EXAMPLES}};
+const FILTERS = {{FILTERS}};
+const STREAM = {{STREAM}};
+const META_FIELDS = {{META_FIELDS}};
+const $ = (id) => document.getElementById(id);
+
+for (const ex of EXAMPLES) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = ex;
+  b.onclick = () => { $("q").value = ex; $("ask").requestSubmit(); };
+  $("examples").appendChild(b);
+}
+
+for (const f of FILTERS) {
+  const sel = document.createElement("select");
+  sel.dataset.key = f.key;
+  sel.innerHTML = `<option value="">${f.label}: any</option>`;
+  $("filters").appendChild(sel);
+  fetch(f.options).then(r => r.json()).then(values => {
+    for (const v of values) { const o = document.createElement("option"); o.value = v; o.textContent = v; sel.appendChild(o); }
+  }).catch(() => {});
+}
+
+fetch("/api/stats").then(r => r.json()).then(s => { $("stats").textContent = `${s.chunks.toLocaleString()} chunks indexed`; }).catch(() => {});
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function renderAnswer(text) { $("answer").innerHTML = esc(text).replace(/\[(\d+)\]/g, "<sup>[$1]</sup>"); }
+function renderSources(sources) {
+  $("sources").innerHTML = sources.map(s => {
+    const meta = META_FIELDS.map(k => s[k]).filter(Boolean).map(esc).join(" · ");
+    const title = s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">[${s.id}] ${esc(s.title)}</a>` : `<strong>[${s.id}] ${esc(s.title)}</strong>`;
+    return `<div class="src">${title}${meta ? `<div class="meta">${meta}</div>` : ""}<p>${esc(s.snippet)}…</p></div>`;
+  }).join("");
+}
+
+$("ask").onsubmit = async (e) => {
+  e.preventDefault();
+  const filters = {};
+  document.querySelectorAll("#filters select").forEach(s => { if (s.value) filters[s.dataset.key] = s.value; });
+  const body = JSON.stringify({ question: $("q").value, filters });
+  $("go").disabled = true; $("answer").style.display = "block"; $("answer").textContent = "Thinking…"; $("sources").innerHTML = "";
+  try {
+    if (STREAM) {
+      const res = await fetch("/api/ask/stream", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+      if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+      const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "", text = "";
+      while (true) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf("\n\n")) >= 0) {
+          const line = buf.slice(0, idx).replace(/^data: /, ""); buf = buf.slice(idx + 2);
+          const ev = JSON.parse(line);
+          if (ev.type === "sources") renderSources(ev.sources);
+          if (ev.type === "token") { text += ev.text; renderAnswer(text); }
+        }
+      }
+    } else {
+      const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || res.statusText);
+      renderAnswer(data.answer); renderSources(data.sources);
+    }
+  } catch (err) { $("answer").textContent = "Error: " + err.message; }
+  finally { $("go").disabled = false; }
+};
+</script>
+</body>
+</html>

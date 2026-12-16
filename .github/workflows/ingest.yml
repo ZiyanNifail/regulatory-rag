@@ -1,0 +1,38 @@
+name: Ingest Federal Register
+# Runs the ingestion job in GitHub's cloud. Add EMBED_API_KEY and DATABASE_URL as repository secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      topics:
+        description: "Comma-separated search topics (blank = built-in compliance topics)"
+        required: false
+      days:
+        description: "Look back this many days"
+        required: false
+        default: "120"
+  schedule:
+    - cron: "30 1 * * 1-5"   # weekdays after the morning edition is published
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      EMBED_API_KEY: ${{ secrets.EMBED_API_KEY }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      EMBED_BASE_URL: ${{ vars.EMBED_BASE_URL || 'https://api.voyageai.com/v1' }}
+      EMBED_MODEL: ${{ vars.EMBED_MODEL || 'voyage-3.5-lite' }}
+      EMBED_DIM: ${{ vars.EMBED_DIM || '1024' }}
+      VECTOR_STORE: pgvector
+      COLLECTION: federal_register_chunks
+      TOPICS: ${{ github.event.inputs.topics }}
+      DAYS: ${{ github.event.inputs.days || '3' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Ingest
+        run: |
+          case "$DAYS" in (*[!0-9]*|'') echo "days must be a number"; exit 1;; esac
+          if [ -n "$TOPICS" ]; then python -m app.ingest --topics "$TOPICS" --days "$DAYS"; else python -m app.ingest --days "$DAYS"; fi
