@@ -1,0 +1,2 @@
+# Secrets for `npm run dev`. Copy to .dev.vars, which git ignores.
+SUPABASE_KEY=
