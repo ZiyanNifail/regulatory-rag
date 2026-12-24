@@ -1,6 +1,16 @@
 // Shared file: identical in all five RAG repos. What differs is in index.html, site.css and site.js.
+//
+// site.js must export details(source, kit): the facts under a source title. The rest is optional:
+//   shape(blocks)                 changes the parsed answer before it is drawn
+//   setup(kit)                    runs once, before anything else
+//   meta({ stats, facets }, kit)  the index's numbers and filter values have arrived
+//   asked({ question, filters })  a question is on its way
+//   changed(state, { done })      sources, steps, tables or text have changed
+//   extra(source, kit)            more elements for a source card
+//   open(id, from)                a citation was pressed; true means that the site has shown the source itself
+// The kit has the helpers below, and repaint(), which draws the answer again once site.js has learned more.
 import { citations, parse } from "./markdown.js";
-import { details } from "./site.js";
+import * as site from "./site.js";
 import { newAnswer, outcome, readEvents, reduce } from "./stream.js";
 
 const APPS = [
@@ -42,10 +52,25 @@ function inline(nodes, total) {
       case "code": return el("code", {}, n.value);
       case "break": return el("br");
       case "link": return link(n.href, ...inline(n.inline, total));
+      case "claim": return claim(n.id, inline(n.inline, total), total);
+      case "pin": return pin(n);
       case "cite": return n.ids.some((id) => id < 1 || id > total) ? `[${n.ids.join(", ")}]` : n.ids.map(cite);
       default: return el(n.type, {}, ...inline(n.inline, total));
     }
   });
+}
+/** The number of a place on the map, in front of its name. */
+function pin({ n, group, name }) {
+  const button = el("button", { type: "button", className: `pin g${group}`, ariaLabel: `Show ${name} on the map` }, String(n));
+  button.dataset.pin = n;
+  return button;
+}
+/** The words that a citation stands for. site.js decides where they start. */
+function claim(id, words, total) {
+  if (id < 1 || id > total) return words;
+  const span = el("span", { className: `claim c${id}` }, ...words);
+  span.dataset.source = id;
+  return span;
 }
 function cite(id) {
   const a = el("a", { className: "cite", href: `#source-${id}` }, `[${id}]`);
@@ -73,18 +98,20 @@ function render(blocks, total) {
       case "table": return table(b.head, b.rows, plainText)((nodes) => inline(nodes, total));
       case "list": return el(b.ordered ? "ol" : "ul", b.ordered ? { start: b.start } : {}, ...b.items.map((item) =>
         el("li", {}, ...item.flatMap((child, i) => (i === 0 && child.type === "paragraph" ? inline(child.inline, total) : render([child], total))))));
+      case "lead": return el("p", { className: "lead" }, ...inline(b.inline, total));
       default: return el("p", {}, ...inline(b.inline, total));
     }
   });
 }
 
 function sourceItem(s) {
-  const about = details(s, { date, count }).filter(Boolean).join(", ");
+  const about = site.details(s, kit).filter(Boolean).join(", ");
   const item = el("li", { id: `source-${s.id}`, tabIndex: -1 },
     el("span", { className: "n" }, `[${s.id}]`),
     el("p", { className: "title" }, link(s.url, s.title)),
     about && el("p", { className: "about" }, about),
-    s.snippet && el("p", { className: "snippet" }, s.snippet));
+    s.snippet && el("p", { className: "snippet" }, s.snippet),
+    ...(site.extra?.(s, kit) ?? []));
   item.dataset.source = s.id;
   return item;
 }
@@ -123,30 +150,41 @@ function busy(on) {
   $("answer").setAttribute("aria-busy", String(on));
 }
 
-async function ask() {
+function read() {
+  const data = new FormData(form);
+  return { question: data.get("question"), filters: Object.fromEntries([...data].filter(([key, value]) => key !== "question" && value)) };
+}
+
+async function ask(asked = read()) {
   running?.abort();
   const control = (running = new AbortController());
-  const data = new FormData(form);
-  const filters = Object.fromEntries([...data].filter(([key, value]) => key !== "question" && value));
   document.body.classList.add("asked");
   $("start").hidden = true;
   $("result").hidden = false;
   $("copy").hidden = true;
   showNotice(null);
   const state = newAnswer();
+  if ($("asked")) { // the question has its own place on the page, so the box is free for the next one
+    $("asked").textContent = asked.question.trim();
+    question.value = "";
+  }
   $("answer").replaceChildren();
   showTables([]);
   showSources(state, false);
   $("status").textContent = `Searching the ${unit}`;
   busy(true);
   fit();
+  site.asked?.(asked);
 
   let frame = 0;
   const paint = () => {
     frame = 0;
-    $("answer").replaceChildren(...render(parse(state.text), state.sources?.length ?? 0));
+    const blocks = parse(state.text);
+    $("answer").replaceChildren(...render(site.shape?.(blocks) ?? blocks, state.sources?.length ?? 0));
+    site.changed?.(state, { done: false });
     if (state.text) $("status").textContent = "";
   };
+  kit.repaint = paint;
   let problem = null;
   let [silent, timer] = [false, 0];
   const alive = () => {
@@ -158,7 +196,7 @@ async function ask() {
     const resp = await fetch("/api/ask", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question: data.get("question"), filters }),
+      body: JSON.stringify(asked),
       signal: control.signal,
     });
     if (!resp.ok) {
@@ -174,6 +212,7 @@ async function ask() {
         } else if (event.type === "step") $("status").textContent = event.text;
         else if (event.type === "table") showTables(state.tables);
         else frame ||= requestAnimationFrame(paint);
+        if (!frame) site.changed?.(state, { done: false });
       }
       problem = outcome(state);
     }
@@ -187,10 +226,11 @@ async function ask() {
   cancelAnimationFrame(frame);
   paint();
   showSources(state, true);
+  site.changed?.(state, { done: true });
   $("status").textContent = "";
-  showNotice(problem, REWORD.has(problem?.code) ? null : ask);
+  showNotice(problem, REWORD.has(problem?.code) ? null : () => ask(asked));
   $("copy").hidden = !state.text.trim();
-  $("copy").onclick = () => copy(data.get("question"), state);
+  $("copy").onclick = () => copy(asked.question, state);
   busy(false);
 }
 
@@ -223,9 +263,10 @@ question.addEventListener("keydown", (event) => {
   event.preventDefault();
   if (!running) form.requestSubmit();
 });
-document.querySelector(".examples").addEventListener("click", ({ target }) => {
-  if (!(target instanceof HTMLButtonElement)) return;
-  question.value = target.textContent;
+$("start").addEventListener("click", ({ target }) => {
+  const example = target.closest(".examples button");
+  if (!example) return;
+  question.value = example.textContent;
   ask();
 });
 
@@ -242,7 +283,7 @@ $("answer").addEventListener("click", (event) => {
   if (!from) return;
   event.preventDefault();
   const source = $(`source-${from.dataset.source}`);
-  if (!source) return;
+  if (!source || site.open?.(Number(from.dataset.source), from)) return;
   source.querySelector(".back")?.remove();
   source.append(el("button", { type: "button", className: "quiet back", onclick: (e) => { e.target.remove(); from.focus(); from.scrollIntoView({ block: "center" }); } }, "Back to the answer"));
   source.focus({ preventScroll: true });
@@ -258,6 +299,7 @@ async function loadMeta() {
     return;
   }
   const { stats, facets } = body;
+  site.meta?.(body, kit);
   $("stats").textContent = stats.documents ? `${count(stats.documents)} ${unit}, updated ${date(stats.updated_at)}` : "No data loaded yet";
   for (const select of form.querySelectorAll("select")) {
     const values = facets[select.name] ?? [];
@@ -278,6 +320,8 @@ function linkApps() {
   document.addEventListener("keydown", ({ key }) => { if (key === "Escape") $("apps").open = false; });
 }
 
+const kit = { $, el, link, date, count, fit, repaint() {} };
+site.setup?.(kit);
 linkApps();
 loadMeta();
 fit();

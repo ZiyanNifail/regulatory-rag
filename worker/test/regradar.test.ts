@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import app, { spec } from "../src/index";
-import { details } from "../public/site.js";
+import { stamps } from "../public/files.js";
+import { details, today } from "../public/site.js";
 import { ask, ctx, events, fakeAi, fakeEnv, modelStream, route, unit } from "./helpers";
 
 const PROPOSAL = {
@@ -152,21 +153,24 @@ describe("what the model reads", () => {
 
 describe("the source card", () => {
   const show = { date: (d: string) => `<${d}>`, count: String };
+  const card = (document: object) => spec.card(row("a", 0.7, document) as any) as any;
+  const stamped = (document: object) => stamps(card(document), today()).map((s) => `${s.text} <${s.day}>`);
 
-  it("shows type, agencies, publication, effective date and comment deadline", () => {
-    expect(details(spec.card(row("a", 0.7, RULE) as any), show)).toEqual(["Rule", "Commerce Department", "Industry and Security Bureau",
-      "published <2026-11-19>", "in force from <2026-11-19>", "comments close <2027-01-19>", undefined]);
+  it("shows type, agencies and publication, and stamps the effective date and comment deadline", () => {
+    vi.setSystemTime(new Date("2026-12-24T12:00:00Z"));
+    expect(details(card(RULE), show)).toEqual(["Rule", "Commerce Department", "Industry and Security Bureau", "published <2026-11-19>", undefined]);
+    expect(stamped(RULE)).toEqual(["Comment by <2027-01-19>", "In force since <2026-11-19>"]);
   });
 
   it("mentions dates it does not list, and goes by the date in Washington", () => {
     vi.setSystemTime(new Date("2027-01-21T03:00:00Z"));
-    expect(details(spec.card(row("a", 0.7, { ...PROPOSAL, other_dates: true }) as any), show).filter(Boolean).slice(-2))
-      .toEqual(["comments close <2027-01-20>", "more dates in the document"]);
+    expect(details(card({ ...PROPOSAL, other_dates: true }), show).at(-1)).toBe("more dates in the document");
+    expect(stamped(PROPOSAL)).toEqual(["Comment by <2027-01-20>"]);
   });
 
   it("says that a past deadline has closed and leaves out dates that are not known", () => {
-    const card = (over: object) => details(spec.card(row("a", 0.7, { ...PROPOSAL, ...over }) as any), show).filter(Boolean);
-    expect(card({ comments_close_on: "2026-12-22" }).at(-1)).toBe("comments closed <2026-12-22>");
-    expect(card({ comments_close_on: undefined })).toEqual(["Proposed rule", "Energy Department", "published <2026-12-21>"]);
+    expect(stamped({ ...PROPOSAL, comments_close_on: "2026-12-22" })).toEqual(["Comments closed <2026-12-22>"]);
+    expect(stamped({ ...PROPOSAL, comments_close_on: undefined })).toEqual([]);
+    expect(details(card(PROPOSAL), show).filter(Boolean)).toEqual(["Proposed rule", "Energy Department", "published <2026-12-21>"]);
   });
 });
