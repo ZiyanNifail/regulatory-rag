@@ -1,0 +1,96 @@
+[
+ {
+  "title": "Threshold for the Requirement To Collect, Retain, and Transmit Information on Funds Transfers and Transmittals of Funds That Begin or End Outside the United States, and Clarification of the Requirement To Collect, Retain, and Transmit Information on Transactions Involving Convertible Virtual Currencies and Digital Assets With Legal Tender Status; Withdrawal",
+  "abstract": "FinCEN and the Board (collectively, the \"Agencies\") are withdrawing the joint notice of proposed rulemaking (NPRM) published on October 27, 2020, that proposed modifying the threshold in the Agencies' rules implementing the Bank Secrecy Act (BSA) requiring financial institutions to collect and retain information on certain funds transfers and transmittals of funds. The NPRM would have reduced this threshold from $3,000 to $250 for funds transfers and transmittals of funds that begin or end outside the United States. FinCEN additionally proposed reducing from $3,000 to $250 the threshold in FinCEN's rule requiring financial institutions to transmit to other financial institutions in the payment chain information on funds transfers and transmittals of funds that begin or end outside the United States. The NPRM also would have clarified the meaning of \"money\" as used in the Agencies' rules to specify that the rules apply to domestic and cross-border transactions involving convertible virtual currency (CVC) and digital assets that have legal tender status to a recipient. The Agencies will not take further action on this NPRM.",
+  "action": "Proposed rule; withdrawal.",
+  "agencies": [
+   {
+    "raw_name": "DEPARTMENT OF THE TREASURY",
+    "name": "Treasury Department",
+    "id": 497
+   },
+   {
+    "raw_name": "Financial Crimes Enforcement Network",
+    "name": "Financial Crimes Enforcement Network",
+    "id": 194
+   }
+  ],
+  "document_number": "2026-22809",
+  "html_url": "https://www.federalregister.gov/documents/2026/11/09/2026-22809/threshold-for-the-requirement-to-collect-retain-and-transmit-information-on-funds-transfers-and",
+  "publication_date": "2026-11-09",
+  "raw_text_url": "https://www.federalregister.gov/documents/full_text/text/2026/11/09/2026-22809.txt",
+  "type": "Proposed Rule",
+  "effective_on": null,
+  "comments_close_on": null,
+  "citation": "91 FR 70824",
+  "dates": "FinCEN and the Board are withdrawing the NPRM published at 85 FR 68005 (October 27, 2020), as of November 9, 2026."
+ },
+ {
+  "title": "Addressing Remote Access to Advanced Semiconductors",
+  "abstract": "In this interim final rule (IFR), the Department of Commerce is establishing new rules to prevent certain foreign actors from leveraging advanced computing power based on U.S. technology to threaten U.S. national security and foreign policy interests. First, this rule establishes new restrictions which will apply for exports, reexports, or transfers (in-country) to overseas data centers that remotely supply significant volumes of compute to companies headquartered in Country Group D:5 or Macau. These restrictions will undermine the ability of companies headquartered in countries of concern from using U.S. advanced Super Intelligence (SI) semiconductors to train advanced SI models. Data centers, foreign foundries, and chip exporters are required to perform robust due diligence on their customers, including any direct or indirect ownership or control by persons in Country Group D:5 or Macau, as part of complying with this new control. The license requirement will not apply to commercial recommender systems, such as those used by online retailers or social media companies, as these functions do not pose the same national security threat. Second, in addition to the current license requirements for advanced semiconductors, a license will be required to export, reexport, or transfer (in-country) advanced semiconductors to Indonesia, Malaysia, Singapore, Thailand, or Brazil (and any additional country designated by the Secretary of Commerce, in consultation with the Secretary of State or the Assistant to the President for National Security Affairs)--countries which present a higher-than-normal risk of diversion. The license requirement for these five countries will not apply to semiconductors destined to companies headquartered in, or whose ultimate parent company is headquartered in, the United States, provided certain reporting requirements are met. Commerce will be actively monitoring for countries that tolerate evasion of this IFR and will consider a range of consequences for such countries, such as import restrictions, new license requirements on advanced semiconductor exports, downgrading the country's status in the U.S. export control regime, and Entity List designations and temporary export prohibitions for foreign persons involved in such activities. Third, this IFR amends the presumptions which front-end chips fabricators and chip packagers face when exporting advanced-node logic chips. These amendments reduce the number of pathways to overcome the presumptions for chip designers located in destinations which face a license requirement for SI chips. This change gives the U.S. government critical oversight over companies headquartered in certain countries that seek to leverage advanced semiconductor production capabilities in third countries. Finally, the IFR formally rescinds the regulations implementing the Biden-era AI Diffusion Rule. The AI Diffusion Rule has never been enforced. The regulatory changes in this rule formalize the rescission of the AI Diffusion Rule, which the Department of Commerce Bureau of Industry and Security (BIS) announced in May 2025.",
+  "action": "Interim final rule.",
+  "agencies": [
+   {
+    "raw_name": "DEPARTMENT OF COMMERCE",
+    "name": "Commerce Department",
+    "id": 54
+   },
+   {
+    "raw_name": "Bureau of Industry and Security",
+    "name": "Industry and Security Bureau",
+    "id": 241
+   }
+  ],
+  "document_number": "2026-23529",
+  "html_url": "https://www.federalregister.gov/documents/2026/11/19/2026-23529/addressing-remote-access-to-advanced-semiconductors",
+  "publication_date": "2026-11-19",
+  "raw_text_url": "https://www.federalregister.gov/documents/full_text/text/2026/11/19/2026-23529.txt",
+  "type": "Rule",
+  "effective_on": "2026-11-19",
+  "comments_close_on": "2027-01-19",
+  "citation": "91 FR 74970",
+  "dates": "Effective date: This rule is effective November 19, 2026."
+ },
+ {
+  "title": "Off-Channel Communications Safe Harbor for Investment Advisers, Broker-Dealers, Security-Based Swap Dealers, Major Security-Based Swap Participants, Municipal Advisors, and Nationally Recognized Statistical Rating Organizations; Investment Adviser Recordkeeping Rule",
+  "abstract": "The Securities and Exchange Commission (the \"SEC\" or the \"Commission\") proposes amendments to the recordkeeping rules under the Investment Advisers Act of 1940 (the \"Advisers Act\") and the Securities Exchange Act of 1934 (the \"Exchange Act\"), which require the following entities to make and keep certain specified books and records: investment advisers that are registered or required to be registered with the Commission, broker-dealers, security-based swap dealers (\"SBSDs\"), major security-based swap participants (\"MSBSPs\"), municipal advisors, and nationally recognized statistical rating organizations (\"NRSROs\") (together, \"covered entities\"). Specifically, we propose amendments to the recordkeeping rules for covered entities to add a safe harbor for \"off-channel\" communications. In addition, we propose amendments to modernize the recordkeeping rule for investment advisers to address significant technological developments and changes to industry practice that have made complying with the requirement to retain certain written communications difficult and burdensome, enhance advisers' ability to leverage information retained electronically to satisfy their recordkeeping obligations, and facilitate more efficient and effective recordkeeping practices.",
+  "action": "Proposed rule.",
+  "agencies": [
+   {
+    "raw_name": "SECURITIES AND EXCHANGE COMMISSION",
+    "name": "Securities and Exchange Commission",
+    "id": 466
+   }
+  ],
+  "document_number": "2026-25395",
+  "html_url": "https://www.federalregister.gov/documents/2026/12/14/2026-25395/off-channel-communications-safe-harbor-for-investment-advisers-broker-dealers-security-based-swap",
+  "publication_date": "2026-12-14",
+  "raw_text_url": "https://www.federalregister.gov/documents/full_text/text/2026/12/14/2026-25395.txt",
+  "type": "Proposed Rule",
+  "effective_on": "2026-12-14",
+  "comments_close_on": "2027-02-12",
+  "citation": "91 FR 82466",
+  "dates": "This release was published in the Federal Register on December 14, 2026. Comments should be received on or before February 12, 2027."
+ },
+ {
+  "title": "Revisions to Occupational Radiation Protection Requirements To Support Reform of Nuclear Reactor Testing",
+  "abstract": "The Department of Energy (\"DOE\" or in context, \"the Department\") proposes to update its regulations for occupational radiation protection to enable risk-informed, mission-driven radiation protection. The revisions would ensure that DOE's occupational radiation protection program continues to protect workers and members of the public in a controlled area where a DOE activity is conducted while aligning the program with current scientific understanding and DOE's mission to foster nuclear innovation and technologies. The proposal would eliminate reference to the \"as low as reasonably achievable\" (\"ALARA\") principle and make minor updates to these regulations to improve clarity, delete obsolete references, and make other conforming changes. DOE also is considering the merits of an increase in the public dose limit to better align with current scientific understanding, while continuing to provide reasonable assurance of adequate protection of public health and safety.",
+  "action": "Notice of proposed rulemaking; request for comment.",
+  "agencies": [
+   {
+    "raw_name": "DEPARTMENT OF ENERGY",
+    "name": "Energy Department",
+    "id": 136
+   }
+  ],
+  "document_number": "2026-25906",
+  "html_url": "https://www.federalregister.gov/documents/2026/12/21/2026-25906/revisions-to-occupational-radiation-protection-requirements-to-support-reform-of-nuclear-reactor",
+  "publication_date": "2026-12-21",
+  "raw_text_url": "https://www.federalregister.gov/documents/full_text/text/2026/12/21/2026-25906.txt",
+  "type": "Proposed Rule",
+  "effective_on": null,
+  "comments_close_on": "2027-01-20",
+  "citation": "91 FR 83997",
+  "dates": "DOE will accept comments, data, and information regarding the proposal received no later than January 20, 2027. See section IV, \"Public Participation,\" for details."
+ }
+]

@@ -1,0 +1,3 @@
+/* RegRadar's colours. Everything else is in styles.css, which all five apps share. */
+:root { --field: #1d4ed8; --on-field: #fff; --accent: #1d4ed8; --mark: #dfe8fd; }
+@media (prefers-color-scheme: dark) { :root { --field: #1e40af; --accent: #9db8ff; --mark: #243a78; } }

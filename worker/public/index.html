@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RegRadar: ask US federal rules and proposals</title>
+  <meta name="description" content="Ask about recent US federal rules and proposed rules and get an answer with its sources, their agencies and their deadlines.">
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body data-app="regradar" data-unit="federal documents">
+  <header class="field">
+    <div class="bar">
+      <h1><a href="/">RegRadar</a></h1>
+      <p id="stats"></p>
+      <details id="apps" hidden>
+        <summary>More apps</summary>
+        <ul></ul>
+      </details>
+    </div>
+    <form id="ask">
+      <label for="question">Ask what new US federal rules and proposals say</label>
+      <textarea id="question" name="question" rows="1" minlength="3" maxlength="1000" required
+        enterkeyhint="send" placeholder="Type your question"></textarea>
+      <div class="controls">
+        <label class="pick" hidden>Agency <select name="agency"><option value="">Any agency</option></select></label>
+        <label class="pick" hidden>Type <select name="type"><option value="">Any type</option></select></label>
+        <label class="pick" hidden>Year <select name="year"><option value="">Any year</option></select></label>
+        <button id="submit">Ask</button>
+      </div>
+    </form>
+    <div class="progress" hidden></div>
+  </header>
+
+  <main>
+    <noscript><p class="notice">This page needs JavaScript to send your question.</p></noscript>
+    <section id="start">
+      <h2>Questions to try</h2>
+      <ul class="examples">
+        <li><button type="button">What recent rules affect how companies report cybersecurity incidents?</button></li>
+        <li><button type="button">Summarise the newest proposed rules on artificial intelligence and their comment deadlines.</button></li>
+        <li><button type="button">Which agencies proposed changes to anti-money laundering requirements, and what do they require?</button></li>
+        <li><button type="button">What do recent export control rules say about advanced semiconductors?</button></li>
+      </ul>
+    </section>
+    <div id="result" hidden>
+      <article aria-labelledby="status">
+        <p id="status" role="status"></p>
+        <div id="answer" class="prose"></div>
+        <div id="tables"></div>
+        <div id="notice" class="notice" role="alert" hidden></div>
+        <button id="copy" type="button" class="quiet" hidden>Copy answer</button>
+      </article>
+      <aside id="sources" aria-label="Sources" hidden>
+        <h2>Sources</h2>
+        <ol id="cited"></ol>
+        <details id="uncited" hidden>
+          <summary></summary>
+          <ol></ol>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <p>Data: <a href="https://www.federalregister.gov/reader-aids/developer-resources/rest-api">FederalRegister.gov API</a> (US government works). Not the official legal edition; not affiliated with NARA or the Office of the Federal Register.</p>
+    <p>Answers are written by AI and can be wrong. Check the linked source before you rely on one.</p>
+  </footer>
+</body>
+</html>

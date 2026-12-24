@@ -1,121 +1,105 @@
-# RegRadar: hybrid-search RAG over US federal regulations
+# RegRadar: ask US federal rules and proposals
 
-Ask what new US rules mean for a business and get a cited answer drawn from the latest Federal Register rules and proposed rules. Built for compliance, legal-ops and fintech teams that need to track regulatory change without reading hundreds of pages a week.
+Ask what new US rules and proposed rules say and get an answer that links to each Federal Register document, with its agencies, its effective date and its comment deadline.
 
-> "Which agencies proposed changes to anti-money laundering requirements?" → a short brief naming each proposal, its agency, what it requires and its comment deadline, with a link to every source document.
+**Live:** https://regradar.ziyannifail1011.workers.dev
 
-![stack](https://img.shields.io/badge/FastAPI-Claude-1d4ed8) ![stack](https://img.shields.io/badge/Supabase-pgvector%20%2B%20FTS-3ecf8e) ![license](https://img.shields.io/badge/license-MIT-blue)
-
-## What it shows
-
-| Technique | Where |
-|---|---|
-| **Hybrid retrieval**: dense vectors (pgvector HNSW) plus Postgres full-text search, merged with **Reciprocal Rank Fusion** so exact terms like "FinCEN" or a CFR part number still match | `app/engine.py`, `app/store.py` |
-| **Result diversity**: at most two chunks per document, so one 300-page rule can't crowd out the rest | `RegulatoryEngine.retrieve` |
-| **Contextual chunk headers** (type, agency, publication date, FR document number) and a separate *Summary* chunk per document | `app/sources.py` → `chunk_document` |
-| **Metadata filters** by agency, document type and year, backed by a GIN index on JSONB | `app/store.py` |
-| **Daily incremental ingestion** in GitHub Actions; re-runs are idempotent (upserts by chunk id) | `.github/workflows/ingest.yml` |
-| **Grounded, streamed answers** with numbered citations and a prompt-injection guard | `app/rag.py`, `POST /api/ask/stream` |
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph Ingestion [GitHub Actions, weekdays]
-        A[Federal Register API] --> B[Full text + summary chunker]
-        B --> C[Embeddings API<br/>Voyage / OpenAI / Gemini]
-        C --> D[(Supabase Postgres<br/>pgvector + tsvector)]
-    end
-    subgraph Serving [Render web service]
-        U[Browser UI] --> F[FastAPI]
-        F -->|vector search| D
-        F -->|keyword search| D
-        D --> R[Reciprocal Rank Fusion<br/>max 2 chunks per doc]
-        R -->|sources + question| G[Claude]
-        G -->|cited answer, streamed| U
-    end
-```
-
-## Tech stack
-
-Python 3.12 · FastAPI · Anthropic Claude (`claude-sonnet-5-5`, configurable) · Voyage AI embeddings (or OpenAI / Gemini) · Supabase Postgres + pgvector + full-text search · Docker · Render · GitHub Actions · pytest
-
-## Data source and licence
-
-- **FederalRegister.gov API** (`https://www.federalregister.gov/api/v1/documents.json`), no API key needed.
-- Federal Register documents are **works of the US government and are not subject to copyright**, so reuse (including commercial) is allowed. This project does not use NARA or Office of the Federal Register logos and is not affiliated with or endorsed by them.
-- FederalRegister.gov is **not the official legal edition**. Check the official PDF on [govinfo.gov](https://www.govinfo.gov/app/collection/fr) before relying on any text.
-
-## Deploy it (all cloud, free tiers)
-
-1. **Database**: create a free [Supabase](https://supabase.com) project and copy the *transaction pooler* connection string (Project Settings → Database). The app creates the `vector` extension, table and indexes on first run.
-2. **Keys**: get an [Anthropic API key](https://console.anthropic.com) and a [Voyage AI](https://www.voyageai.com) key (or use OpenAI / Gemini embeddings, see `.env.example`).
-3. **Index documents**: in your GitHub repo add secrets `EMBED_API_KEY` and `DATABASE_URL`, then run **Actions → Ingest Federal Register → Run workflow** with `days` = `120` for the first load. After that the scheduled run picks up each weekday's new documents.
-4. **Serve**: on [Render](https://render.com) choose *New → Blueprint*, pick this repo (it reads `render.yaml`), and fill in `ANTHROPIC_API_KEY`, `EMBED_API_KEY` and `DATABASE_URL`.
-5. Open the Render URL and ask away.
-
-The same Docker image also runs on Railway, Fly.io, Google Cloud Run or Azure Container Apps.
-
-## Run locally (optional)
-
-```bash
-cp .env.example .env          # fill in keys
-pip install -r requirements.txt
-python -m app.ingest --topics "artificial intelligence,anti-money laundering" --days 90
-uvicorn app.main:app --reload # http://localhost:8000
-```
-
-No keys yet? `EMBED_PROVIDER=hash LLM_PROVIDER=echo VECTOR_STORE=memory` runs the whole pipeline offline (useful for UI work; the in-memory store uses a simple term-overlap keyword search, and Qdrant runs dense-only).
-
-Ingestion options: `--topics` (comma-separated search terms), `--days` (look-back window), `--max-docs` (per topic), `--types` (`RULE,PRORULE,NOTICE,PRESDOCU`).
-
-## API
-
-| Method | Path | Body | Returns |
-|---|---|---|---|
-| `POST` | `/api/ask` | `{"question": "...", "filters": {"agency": "Treasury Department", "type": "Proposed Rule", "year": "2026"}}` | `{"answer", "sources": [...]}` |
-| `POST` | `/api/ask/stream` | same | SSE events: `sources`, `token`, `done` |
-| `GET` | `/api/options/agency` · `/type` · `/year` | | filter values |
-| `GET` | `/api/stats` | | number of indexed chunks |
-| `GET` | `/docs` | | interactive OpenAPI docs |
-
-## Example questions
+It follows six topics: artificial intelligence (federal documents say "super intelligence" since October 2026), cybersecurity incident reporting, consumer data privacy, anti-money laundering, export controls on semiconductors, and climate disclosure. Questions to try:
 
 - What recent rules affect how companies report cybersecurity incidents?
 - Summarise the newest proposed rules on artificial intelligence and their comment deadlines.
 - Which agencies proposed changes to anti-money laundering requirements, and what do they require?
 - What do recent export control rules say about advanced semiconductors?
 
-## Configuration
+This is a demo of retrieval over public documents. It is **not legal advice**: check the official edition on [govinfo.gov](https://www.govinfo.gov/app/collection/fr) before relying on any of it.
 
-All settings are environment variables; see [`.env.example`](.env.example). Key ones: `CLAUDE_MODEL`, `CLAUDE_EFFORT`, `EMBED_BASE_URL`, `EMBED_MODEL`, `EMBED_DIM`, `VECTOR_STORE`, `DATABASE_URL`, `TOP_K`, `RATE_LIMIT_PER_MINUTE`.
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph daily [GitHub Actions, daily, Python]
+        A[Federal Register API] --> B[Split the full text] --> C[Embed with bge-m3]
+    end
+    C --> D[(Postgres with pgvector and full-text search)]
+    subgraph worker [Cloudflare Worker, TypeScript]
+        U[Page] --> W[Embed the question] --> S[One SQL search] --> M[Hosted language model] --> U
+    end
+    S <--> D
+```
+
+- **Search by meaning and by words.** The SQL function `federal_register_chunks_search` ranks passages both ways, takes the top 24 of each and fuses the two rankings (reciprocal rank fusion, k = 60). Any word of the question may match, except words that more than a quarter of the index contains, such as "rule". A passage that has more of the question's words ranks higher; `ts_rank_cd` settles ties.
+- **At most three passages per document**, so that one long rule cannot fill the results.
+- **Passages that are not close enough are dropped**, including those found only by their words. The exception is a passage that holds an identifier from the question, such as a document number or a CFR section. If nothing is left, the page says so and no answer is written.
+- **Dates come from the register's own record**, not from the model reading the text. The page and the model both get the type, all agencies, the publication date, the effective date and the comment deadline. The record also gives some proposals an effective date, which is really their publication or comment date, so it is ignored, as is one far before publication. The record holds one effective date at most, so the model also gets the printed "DATES" section (up to 500 characters), and the page says when that names more dates. Whether a comment period is still open is judged by the date in Washington.
+- **A question for the newest documents** ("newest", "latest", "most recent") takes the twelve most relevant documents, orders them by date and uses the first eight. If it says "proposed rules" or "final rules", only that type is searched, unless you set the type filter yourself.
+- **Filters** by agency, type and year offer only values that are in the index. A document from several agencies is found under each of them.
+- **Answers** come from low-cost hosted models on Cloudflare Workers AI and are streamed. They are told to use only the passages found and to cite each one.
+
+### What is indexed
+
+- Rules and proposed rules of the last 120 days that match a topic, up to the newest 100 per topic. On 23 December 2026 that was 149 documents. Older documents are removed at the end of each successful run, which keeps the index small.
+- The full text, split into passages of up to 1,300 characters. These documents can run to a thousand pages, so a long one is **trimmed**: the index keeps its first 12 passages and those that mention one of its topics, at most 120. `metadata.trimmed` records this, and the model is told that it sees only part of the document. In a sample of 44 documents all but one were trimmed.
+- By that sample, 149 documents make about 4,200 passages, or about 30 MB in Postgres with its indexes.
+
+### Daily updates
+
+Each run lists the last 120 days and reads the documents that are not indexed yet, plus everything from the week before the newest indexed document. A failed or missed run therefore loses nothing. A passage is embedded again only when its text changes, not when its dates or other details do.
+
+If a document's text cannot be fetched after several tries, the run finishes the others and then fails with that document's number. It is never indexed from its summary alone. Only a document that has no full text at all is indexed from its summary.
+
+## Data source and licence
+
+- [FederalRegister.gov API](https://www.federalregister.gov/reader-aids/developer-resources/rest-api). No key is needed.
+- Federal Register documents are works of the US government and are not subject to copyright, so they may be reused, also commercially. This project does not use the logos of NARA or the Office of the Federal Register and is not affiliated with or endorsed by them.
+- FederalRegister.gov is not the official legal edition. The official one is on [govinfo.gov](https://www.govinfo.gov/app/collection/fr).
+
+## Set it up yourself
+
+You need a [Supabase](https://supabase.com) project, a [Cloudflare](https://dash.cloudflare.com) account and Node 24.
+
+1. **Database.** Run `db/schema.sql` in the Supabase SQL editor. It creates the table, the read functions the site uses, and a role named `rag_ingest` that can write to this table. Give that role a login and a password of your own:
+   `alter role rag_ingest login password '...';`
+2. **Index.** Add these repository secrets on GitHub, then run the workflow "Update the index" from the Actions tab. It also runs from Tuesday to Saturday at 01:30 UTC, after each US weekday's edition. GitHub pauses scheduled workflows in a public repository after 60 days without a commit; the Actions tab then shows a button to turn them on again.
+   - `DATABASE_URL`: the session pooler connection string (port 5432) for `rag_ingest`, in the form `postgresql://rag_ingest.<project-ref>:<password>@<pooler host>:5432/postgres`
+   - `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`: the token needs the "Workers AI: Read" permission
+3. **Site.** Put your project's address in `SUPABASE_URL` in `worker/wrangler.jsonc`, then:
+
+   ```bash
+   cd worker
+   npm ci
+   npx wrangler secret put SUPABASE_KEY   # the publishable key, not the secret one
+   npm run deploy
+   ```
+
+To run it on your own machine, copy `.env.example` to `.env` for ingestion and `worker/.dev.vars.example` to `worker/.dev.vars` for the site:
+
+```bash
+pip install -r requirements.txt
+python -m app.ingest
+cd worker && npm run dev   # uses your Cloudflare account for the models
+```
+
+Options for ingestion, also offered by the workflow:
+
+- `--topics "quantum computing"` adds documents on other topics once. To follow a topic for good, add it to `TOPICS` in `app/sources.py`.
+- `--days 120` reads everything from that many days again. Use it after changing how documents are split.
 
 ## Tests
 
 ```bash
-pip install -r requirements-dev.txt
-pytest -q                     # offline; set TEST_DATABASE_URL to also test pgvector + full-text search
+pip install -r requirements-dev.txt && pytest -q
+cd worker && npm ci && npm run check && npm test
 ```
 
-CI runs the suite against a real pgvector Postgres service on every push.
+Both run offline. The Python tests use real records from the register. The Worker tests apply `db/schema.sql` to an in-memory Postgres and search it. Set `TEST_DATABASE_URL` to an empty Postgres with pgvector to test the Python storage code against a real one, as CI does.
 
-## Project layout
+## Limits
 
-```
-app/
-  sources.py     Federal Register client + chunker
-  engine.py      hybrid retrieval + reciprocal rank fusion
-  rag.py         prompt, citations, streaming
-  store.py       pgvector (+FTS) / Qdrant / in-memory adapters
-  embeddings.py  OpenAI-compatible embeddings client
-  llm.py         Claude client (Anthropic SDK)
-  web.py, main.py, static/index.html
-tests/
-```
-
-## Limitations
-
-Answers summarise long legal text and can miss nuance. This is a demo of retrieval engineering, **not legal advice**. Very long documents are truncated at 60,000 characters before chunking; the summary chunk and a link to the full text are always kept.
+- Answers are written by a language model from at most eight passages. They can miss nuance, and a request for "all" or "the newest" rules covers only the passages found.
+- A detail deep in a long document is not in the index unless its passage mentions a topic.
+- The filters and the card use the register's record. A deadline that only the document mentions is on the card as "more dates in the document".
+- A comment deadline is the one printed in that document. When an agency extends it, the register publishes a separate document and leaves the first one unchanged.
+- Notices, presidential documents and anything older than 120 days are not covered.
 
 ## License
 

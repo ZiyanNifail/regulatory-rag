@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "regradar",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  // Questions per visitor per minute. namespace_id must differ between Workers in one account.
+  "ratelimits": [{ "name": "ASK_LIMIT", "namespace_id": "2602", "simple": { "limit": 5, "period": 60 } }],
+  // The database address is public. Secret: SUPABASE_KEY.
+  "vars": { "SUPABASE_URL": "https://nighgnwiioxwqnowtbus.supabase.co" },
+  "observability": { "enabled": true }
+}
