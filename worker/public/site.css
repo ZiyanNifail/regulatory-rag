@@ -1,3 +1,110 @@
-/* RegRadar's colours. Everything else is in styles.css, which all five apps share. */
-:root { --field: #1d4ed8; --on-field: #fff; --accent: #1d4ed8; --mark: #dfe8fd; }
-@media (prefers-color-scheme: dark) { :root { --field: #1e40af; --accent: #9db8ff; --mark: #243a78; } }
+/* RegRadar's look: a case folder with a tab for each topic, a typed memo, and documents stamped with their dates.
+   What an answer is made of is in styles.css, which all five apps share. */
+@font-face { font-family: "Zilla Slab"; src: url(/fonts/zilla-slab-latin-ext-400.woff2) format("woff2"); font-weight: 400; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Zilla Slab"; src: url(/fonts/zilla-slab-latin-400.woff2) format("woff2"); font-weight: 400; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Zilla Slab"; src: url(/fonts/zilla-slab-latin-ext-600.woff2) format("woff2"); font-weight: 600; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Zilla Slab"; src: url(/fonts/zilla-slab-latin-600.woff2) format("woff2"); font-weight: 600; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Zilla Slab"; src: url(/fonts/zilla-slab-latin-ext-700.woff2) format("woff2"); font-weight: 700; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Zilla Slab"; src: url(/fonts/zilla-slab-latin-700.woff2) format("woff2"); font-weight: 700; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Courier Prime"; src: url(/fonts/courier-prime-latin-ext-400.woff2) format("woff2"); font-weight: 400; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Courier Prime"; src: url(/fonts/courier-prime-latin-400.woff2) format("woff2"); font-weight: 400; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Courier Prime"; src: url(/fonts/courier-prime-latin-ext-700.woff2) format("woff2"); font-weight: 700; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Courier Prime"; src: url(/fonts/courier-prime-latin-700.woff2) format("woff2"); font-weight: 700; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --font: "Zilla Slab"; --typed: "Courier Prime", "Courier New", monospace;
+  --desk: #4a5a50; --on-desk: #fff; --folder: #ebcb86; --tab: #d4af62; --on-folder: #2a2013;
+  --page: #fff; --ink: #231c12; --soft: #5b5140; --line: #d5cbb8;
+  --accent: #1d3f72; --mark: #fbe9bd; --button: #a61b1b; --act: #a61b1b; --law: #1d3f72; --past: #6b6455; --sweep: #ebcb86;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #1c2420; --folder: #6d5729; --tab: #4f3f1e; --on-folder: #fdf3dc; --page: #26231d; --ink: #f1eadc; --soft: #bfb5a1; --line: #4d4739;
+    --accent: #a9c8f5; --mark: #57461d; --act: #ff9a8f; --law: #a9c8f5; --past: #b3aa98;
+  }
+}
+
+body { padding: 1.5rem clamp(0.75rem, 3.4vw, 3rem) 2rem; color: var(--on-desk); font-size: 1.125rem; }
+body > * { max-width: 86rem; margin-inline: auto; }
+header { --focus: #fff; display: flex; gap: 0.5rem 1.25rem; margin-bottom: 1.25rem; }
+h1 { padding-top: 0.5rem; font-size: 1.75rem; font-weight: 700; }
+#ask { flex: 1; min-width: 0; }
+.box { display: flex; gap: 0.75rem; align-items: stretch; }
+#question { flex: 1; min-width: 0; padding: 0.75rem 1.125rem; background: var(--page); color: var(--ink); border: 0; border-radius: 2px; font-size: 1.25rem; line-height: 1.4; }
+#submit { border-radius: 2px; font-size: 1.1875rem; }
+.progress { position: absolute; inset: auto 0 -10px; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 0.75rem; }
+.controls:not(:has(.pick:not([hidden]))) { display: none; }
+.pick, #apps { font-size: 1rem; }
+.pick select { border-radius: 2px; }
+#apps { padding-top: 0.75rem; }
+
+#tabs { position: relative; display: flex; gap: 0.375rem; padding: 0.25rem 1.125rem 0; overflow-x: auto; scrollbar-width: none; }
+#tabs button { flex: none; min-height: 2.875rem; padding: 0.375rem 1.25rem; background: var(--tab); color: var(--on-folder); border: 0; border-radius: 10px 10px 0 0; font-size: 1.0625rem; }
+#tabs button:hover { background: color-mix(in srgb, var(--tab), var(--folder) 60%); }
+#tabs button[aria-current] { background: var(--folder); font-weight: 700; }
+#tabs :focus-visible { --focus: var(--on-folder); outline-offset: -5px; }
+main { padding: clamp(0.75rem, 2.6vw, 2.25rem); background: var(--folder); color: var(--on-folder); border-radius: 8px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
+
+.memo { position: relative; padding: clamp(1.5rem, 3.7vw, 3.25rem); background: var(--page); color: var(--ink); box-shadow: 0 1px 5px rgb(60 40 0 / 0.4); }
+#start .memo { max-width: 56rem; }
+#start h2, .prose .lead { max-width: 26ch; font-size: clamp(1.625rem, 1.1rem + 1.8vw, 2.5rem); font-weight: 700; line-height: 1.15; }
+#start p { max-width: 38rem; margin: 0.75rem 0 1.75rem; }
+#start h3 { font-size: 1.25rem; }
+.examples button { font-size: 1.1875rem; }
+
+#result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 29.5rem); gap: 2rem; align-items: start; }
+.clip { position: absolute; top: -1rem; right: clamp(1.25rem, 5vw, 4.25rem); width: 1.75rem; fill: none; stroke: #6f7883; stroke-width: 3; stroke-linecap: round; }
+dl { margin-bottom: 1.75rem; padding: 0.25rem 3.5rem 1.375rem 0; border-bottom: 2px solid var(--ink); font-family: var(--typed); font-size: 1.0625rem; line-height: 1.45; }
+dl div { display: grid; grid-template-columns: 5.625rem minmax(0, 1fr); }
+dl div + div { margin-top: 0.25rem; }
+.prose { max-width: 42rem; }
+.prose .lead { max-width: 32ch; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.125rem); text-wrap: pretty; }
+.prose h3 { font-size: 1.375rem; }
+.prose h4 { font-size: 1.25rem; }
+
+#sources h2 { margin-bottom: 0.75rem; font-size: 1.375rem; }
+#sources ol { display: grid; gap: 1.125rem; }
+#sources li { padding: 1rem 1.25rem 1.125rem; background: var(--page); color: var(--ink); box-shadow: 0 1px 4px rgb(60 40 0 / 0.35); }
+#sources li:is(.on, :focus) { outline: 3px solid var(--act); outline-offset: 0; }
+#sources .n { float: left; margin-right: 0.375rem; line-height: 1.35; }
+#sources .title { font-size: 1.1875rem; }
+#sources .about { margin-top: 0.375rem; font-size: 1rem; }
+#sources .snippet { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 0.375rem; font-size: 1rem; }
+#sources summary { font-size: 1rem; }
+.stamps { display: flex; flex-wrap: wrap; gap: 0.625rem 0.875rem; margin-top: 0.875rem; }
+.stamp { padding: 0.25rem 0.75rem 0.125rem; border: 3px solid; border-radius: 4px; font: 700 1.0625rem/1.4 var(--typed); rotate: -1.6deg; }
+li:nth-child(even) .stamp { rotate: 1.4deg; }
+.stamp + .stamp { rotate: 0.8deg; }
+.act { color: var(--act); }
+.law { color: var(--law); }
+.past { color: var(--past); border-style: dashed; }
+
+footer { --accent: #fff; margin-top: 1.25rem; font-size: 0.9375rem; }
+
+@media (max-width: 64rem) { #result { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) {
+  body { padding-top: 1rem; }
+  header { flex-wrap: wrap; justify-content: space-between; }
+  h1, #apps { padding-top: 0; }
+  #ask { flex: 1 1 100%; order: 3; }
+  #question { font-size: 1.125rem; }
+  .pick { flex: 1 1 100%; justify-content: space-between; }
+  .pick select { flex: 0 1 75%; max-width: none; }
+  .asked #ask:not(:focus-within) .controls { display: none; }
+  #submit { min-width: 4.5rem; padding-inline: 1rem; }
+  #tabs { padding-inline: 0.5rem; }
+  .stamp { font-size: 0.9375rem; }
+  dl { padding-right: 2.5rem; font-size: 1rem; }
+  dl div { grid-template-columns: 5rem minmax(0, 1fr); }
+}

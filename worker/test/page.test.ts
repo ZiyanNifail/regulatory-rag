@@ -1,6 +1,6 @@
 // Shared file: identical in all five RAG repos.
 import { describe, expect, it } from "vitest";
-import { citations, parse } from "../public/markdown.js";
+import { citations, parse, splitLead } from "../public/markdown.js";
 import { newAnswer, outcome, readEvents, reduce } from "../public/stream.js";
 import { modelStream } from "./helpers";
 
@@ -53,6 +53,27 @@ describe("markdown", () => {
 
   it("lists cited sources in the order they appear, ignoring numbers that match no source", () => {
     expect(citations("x [3] y [1][3] z [12] in [2024]", 8)).toEqual([3, 1]);
+  });
+});
+
+describe("the first sentence as a headline", () => {
+  const lead = (markdown: string) => splitLead(parse(markdown));
+
+  it("is split from the rest of its paragraph, with its citation", () => {
+    expect(lead("It is **RM3.37** a litre [1]. It was less [2].\n\nMore")).toEqual([
+      { type: "lead", inline: [text("It is "), { type: "strong", inline: [text("RM3.37")] }, text(" a litre "), { type: "cite", ids: [1] }, text(".")] },
+      para(text("It was less "), { type: "cite", ids: [2] }, text(".")),
+      para(text("More")),
+    ]);
+    expect(lead("Yes. [1]")).toEqual([{ type: "lead", inline: [text("Yes. "), { type: "cite", ids: [1] }] }]);
+  });
+
+  it("does not stop at a shortened word or a decimal", () => {
+    expect((lead("Ask Dr. Lee about 2.5 mg, e.g. at noon. Then rest.")[0] as any).inline).toEqual([text("Ask Dr. Lee about 2.5 mg, e.g. at noon.")]);
+  });
+
+  it("leaves long sentences and other beginnings alone", () => {
+    for (const raw of [`${"word ".repeat(60)}. End.`, "# Title\n\nText.", "- a\n- b"]) expect(lead(raw)).toEqual(parse(raw));
   });
 });
 
