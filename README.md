@@ -34,6 +34,7 @@ flowchart LR
 - **A question for the newest documents** ("newest", "latest", "most recent") takes the twelve most relevant documents, orders them by date and uses the first eight. If it says "proposed rules" or "final rules", only that type is searched, unless you set the type filter yourself.
 - **Filters** by agency, type and year offer only values that are in the index. A document from several agencies is found under each of them.
 - **Answers** come from low-cost hosted models on Cloudflare Workers AI and are streamed. They are told to use only the passages found and to cite each one.
+- **The folder's tabs are the topics of the index.** A question lands in the file of the topic it names first. The list is in `worker/public/files.js`: change it together with `TOPICS` in `app/sources.py`.
 
 ### What is indexed
 

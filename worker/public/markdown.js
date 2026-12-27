@@ -133,3 +133,35 @@ export function citations(markdown, count) {
   });
   return [...new Set(found)].filter((id) => id >= 1 && id <= count);
 }
+
+const plain = (nodes) => nodes.map((n) => n.value ?? (n.inline ? plain(n.inline) : "")).join("");
+/** Ends like these belong to a shortened word, not to a sentence. */
+const SHORT = /(?:^|[\s(])(?:Dr|Mr|Mrs|Ms|No|St|Jl|Jln|Inc|Co|vs|approx|\p{L})$/u;
+
+/** Where the first sentence of a text ends, or -1. A text that starts with the full stop follows a citation. */
+function sentenceEnd(text) {
+  for (const { index } of text.matchAll(/[.!?](?=\s+[^\p{Ll}\s]|\s*$)/gu)) if (!SHORT.test(text.slice(0, index))) return index + 1;
+  return -1;
+}
+
+/** Sets the first sentence of an answer apart as { type: "lead" }, so that a page can show it as a headline.
+ *  An answer that starts with something else, or with a very long sentence, stays as it is. */
+export function splitLead(blocks, longest = 200) {
+  const [first, ...others] = blocks;
+  if (first?.type !== "paragraph") return blocks;
+  let lead = first.inline;
+  let rest = [];
+  for (const [i, node] of first.inline.entries()) {
+    const end = node.type === "text" ? sentenceEnd(node.value) : -1;
+    if (end < 0) continue;
+    const after = node.value.slice(end);
+    const cited = !after.trim() && first.inline[i + 1]?.type === "cite";
+    lead = [...first.inline.slice(0, i), { type: "text", value: node.value.slice(0, end) + (cited ? " " : "") }];
+    rest = [...(after.trim() ? [{ type: "text", value: after.trimStart() }] : []), ...first.inline.slice(i + 1)];
+    if (cited) while (rest[0]?.type === "cite") lead.push(rest.shift());
+    break;
+  }
+  if (plain(lead).length > longest) return blocks;
+  while (rest[0]?.type === "break" || (rest[0]?.type === "text" && !rest[0].value.trim())) rest.shift();
+  return [{ type: "lead", inline: lead }, ...(rest.length ? [{ type: "paragraph", inline: rest }] : []), ...others];
+}
