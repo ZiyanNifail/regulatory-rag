@@ -34,27 +34,23 @@
   }
 }
 
-body { padding: 1.5rem clamp(0.75rem, 3.4vw, 3rem) 2rem; color: var(--on-desk); font-size: 1.125rem; }
-body > * { max-width: 86rem; margin-inline: auto; }
-header { --focus: #fff; display: flex; gap: 0.5rem 1.25rem; margin-bottom: 1.25rem; }
-h1 { padding-top: 0.5rem; font-size: 1.75rem; font-weight: 700; }
-#ask { flex: 1; min-width: 0; }
-.box { display: flex; gap: 0.75rem; align-items: stretch; }
+body { display: flex; flex-direction: column; padding: 1.5rem clamp(0.75rem, 3.4vw, 3rem) 0; color: var(--on-desk); font-size: 1.125rem; }
+body > * { width: 100%; max-width: 86rem; margin-inline: auto; }
+header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+header, #ask { --focus: #fff; }
+h1 { font-size: 1.75rem; font-weight: 700; }
 #question { flex: 1; min-width: 0; padding: 0.75rem 1.125rem; background: var(--page); color: var(--ink); border: 0; border-radius: 2px; font-size: 1.25rem; line-height: 1.4; }
-#submit { border-radius: 2px; font-size: 1.1875rem; }
-.progress { position: absolute; inset: auto 0 -10px; }
-.controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-top: 0.75rem; }
-.controls:not(:has(.pick:not([hidden]))) { display: none; }
-.pick, #apps { font-size: 1rem; }
+#submit { min-height: 3.375rem; border-radius: 2px; font-size: 1.1875rem; }
+#fresh { min-height: 3.375rem; border-radius: 2px; }
+#apps { font-size: 1rem; }
 .pick select { border-radius: 2px; }
-#apps { padding-top: 0.75rem; }
 
 #tabs { position: relative; display: flex; gap: 0.375rem; padding: 0.25rem 1.125rem 0; overflow-x: auto; scrollbar-width: none; }
 #tabs button { flex: none; min-height: 2.875rem; padding: 0.375rem 1.25rem; background: var(--tab); color: var(--on-folder); border: 0; border-radius: 10px 10px 0 0; font-size: 1.0625rem; }
 #tabs button:hover { background: color-mix(in srgb, var(--tab), var(--folder) 60%); }
 #tabs button[aria-current] { background: var(--folder); font-weight: 700; }
 #tabs :focus-visible { --focus: var(--on-folder); outline-offset: -5px; }
-main { padding: clamp(0.75rem, 2.6vw, 2.25rem); background: var(--folder); color: var(--on-folder); border-radius: 8px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
+main { flex: 1; padding: clamp(0.75rem, 2.6vw, 2.25rem); background: var(--folder); color: var(--on-folder); border-radius: 8px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
 
 .memo { position: relative; padding: clamp(1.5rem, 3.7vw, 3.25rem); background: var(--page); color: var(--ink); box-shadow: 0 1px 5px rgb(60 40 0 / 0.4); }
 #start .memo { max-width: 56rem; }
@@ -90,19 +86,12 @@ li:nth-child(even) .stamp { rotate: 1.4deg; }
 .law { color: var(--law); }
 .past { color: var(--past); border-style: dashed; }
 
-footer { --accent: #fff; margin-top: 1.25rem; font-size: 0.9375rem; }
+footer { --accent: #fff; margin-block: 1.25rem 0.5rem; font-size: 0.9375rem; }
 
 @media (max-width: 64rem) { #result { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 40rem) {
   body { padding-top: 1rem; }
-  header { flex-wrap: wrap; justify-content: space-between; }
-  h1, #apps { padding-top: 0; }
-  #ask { flex: 1 1 100%; order: 3; }
-  #question { font-size: 1.125rem; }
-  .pick { flex: 1 1 100%; justify-content: space-between; }
-  .pick select { flex: 0 1 75%; max-width: none; }
-  .asked #ask:not(:focus-within) .controls { display: none; }
-  #submit { min-width: 4.5rem; padding-inline: 1rem; }
+  #question { font-size: 1.0625rem; }
   #tabs { padding-inline: 0.5rem; }
   .stamp { font-size: 0.9375rem; }
   dl { padding-right: 2.5rem; font-size: 1rem; }

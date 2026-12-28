@@ -5,6 +5,7 @@
 //   setup(kit)                    runs once, before anything else
 //   meta({ stats, facets }, kit)  the index's numbers and filter values have arrived
 //   asked({ question, filters })  a question is on its way
+//   reset(kit)                    the page is back to where it started, ready for a new question
 //   changed(state, { done })      sources, steps, tables or text have changed
 //   extra(source, kit)            more elements for a source card
 //   open(id, from)                a citation was pressed; true means that the site has shown the source itself
@@ -24,6 +25,8 @@ const $ = (id) => document.getElementById(id);
 const form = $("ask");
 const question = $("question");
 const unit = document.body.dataset.unit;
+const NEXT = "Ask another question";
+let invitation = ""; // what the empty box says before the first question
 let running = null;
 /** Longer than any normal pause. Without it, an answer that stalls would look busy forever. */
 const SILENCE_MS = 60_000;
@@ -164,16 +167,18 @@ async function ask(asked = read()) {
   $("copy").hidden = true;
   showNotice(null);
   const state = newAnswer();
-  if ($("asked")) { // the question has its own place on the page, so the box is free for the next one
-    $("asked").textContent = asked.question.trim();
-    question.value = "";
-  }
+  $("asked").textContent = asked.question.trim(); // so that the box is free for the next one
+  question.value = "";
+  $("fresh").hidden = false;
+  if (question.placeholder !== NEXT) [invitation, question.placeholder] = [question.placeholder, NEXT];
+  if (matchMedia("(pointer: coarse)").matches) question.blur(); // the keyboard would cover the answer
   $("answer").replaceChildren();
   showTables([]);
   showSources(state, false);
   $("status").textContent = `Searching the ${unit}`;
   busy(true);
   fit();
+  toTop();
   site.asked?.(asked);
 
   let frame = 0;
@@ -204,6 +209,7 @@ async function ask(asked = read()) {
       problem = body?.error ?? { code: "failed", message: "The server did not respond properly. Try again in a moment." };
     } else {
       for await (const event of readEvents(resp.body)) {
+        if (running !== control) break;
         alive();
         reduce(state, event);
         if (event.type === "sources") {
@@ -211,7 +217,7 @@ async function ask(asked = read()) {
           $("status").textContent = `Reading ${count(event.sources.length)} ${event.sources.length === 1 ? "source" : "sources"}`;
         } else if (event.type === "step") $("status").textContent = event.text;
         else if (event.type === "table") showTables(state.tables);
-        else frame ||= requestAnimationFrame(paint);
+        else frame ||= requestAnimationFrame(() => running === control && paint());
         if (!frame) site.changed?.(state, { done: false });
       }
       problem = outcome(state);
@@ -232,6 +238,30 @@ async function ask(asked = read()) {
   $("copy").hidden = !state.text.trim();
   $("copy").onclick = () => copy(asked.question, state);
   busy(false);
+}
+
+/** Clears the question, the answer and the filters. */
+function reset() {
+  running?.abort();
+  running = null;
+  busy(false);
+  document.body.classList.remove("asked");
+  $("start").hidden = false;
+  $("result").hidden = true;
+  $("fresh").hidden = true;
+  question.placeholder = invitation || question.placeholder;
+  form.reset();
+  for (const select of form.querySelectorAll("select")) select.dispatchEvent(new Event("change", { bubbles: true }));
+  site.reset?.(kit);
+  fit();
+  toTop();
+  question.focus({ preventScroll: true });
+}
+
+/** The question is asked from the foot of the page, and its answer starts at the top. */
+function toTop() {
+  scrollTo(0, 0);
+  document.querySelector("main").scrollTop = 0;
 }
 
 async function copy(asked, state) {
@@ -256,6 +286,7 @@ form.addEventListener("submit", (event) => {
   if (running) running.abort();
   else ask();
 });
+$("fresh").addEventListener("click", reset);
 question.addEventListener("input", fit);
 addEventListener("resize", fit);
 question.addEventListener("keydown", (event) => {

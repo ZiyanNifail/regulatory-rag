@@ -6,6 +6,7 @@
 }
 @media (prefers-color-scheme: dark) { :root { --warn: #ffd08a; --warn-page: #3b2f1b; } }
 
+html { scroll-padding-bottom: 7rem; }
 *, ::before, ::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--desk, var(--page)); color: var(--ink);
@@ -20,17 +21,37 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 
 /* Asking */
 h1 a { color: inherit; text-decoration: none; }
-#ask { position: relative; }
+/* The question box stays at the foot of the page, in the middle, as in a chat. */
+#ask { position: sticky; bottom: 0; z-index: 3; width: 100%; padding: 0.875rem max(0px, (100% - 52rem) / 2) 1rem; background: var(--dock); box-shadow: -8px 0 var(--dock), 8px 0 var(--dock); --dock: var(--desk, var(--page)); }
+.box { display: flex; gap: 0.625rem; align-items: flex-end; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.25rem; margin-top: 0.625rem; }
+.controls:not(:has(.pick:not([hidden]))) { display: none; }
+#fresh { flex: none; display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding: 0.5rem 0.875rem; background: none; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 6px; font-weight: 600; }
+#fresh:hover { border-color: currentColor; }
+#fresh svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#fresh:active svg { rotate: 90deg; }
 #question { display: block; width: 100%; margin: 0; resize: none; overflow-y: auto; max-height: 30vh; }
 #question::placeholder { color: var(--soft); opacity: 1; }
 .pick { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.9375rem; }
 .pick select { min-width: 0; max-width: 13rem; min-height: 2.5rem; padding: 0.25rem 0.5rem; background: var(--page); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; }
-#submit { min-width: 5.5rem; min-height: 2.75rem; padding: 0.5rem 1.5rem; border: 0; font-weight: 700; background: var(--button); color: var(--on-button, #fff); }
+#submit { min-width: 5.5rem; min-height: 3rem; padding: 0.5rem 1.5rem; border: 0; font-weight: 700; background: var(--button); color: var(--on-button, #fff); }
 #submit:hover { background: color-mix(in srgb, var(--button) 86%, var(--on-button, #fff)); }
-.progress { height: 4px; overflow: hidden; }
+.progress { position: absolute; inset: 0 max(0px, (100% - 52rem) / 2) auto; height: 4px; overflow: hidden; border-radius: 2px; }
 .progress::after { content: ""; display: block; width: 30%; height: 100%; background: var(--sweep, var(--accent)); animation: sweep 1.4s ease-in-out infinite; }
 @keyframes sweep { from { translate: -100%; } to { translate: 334%; } }
 @media (prefers-reduced-motion: reduce) { .progress::after { animation: none; width: 100%; opacity: 0.6; } }
+
+@media (max-width: 40rem) {
+  #ask { display: flex; flex-direction: column; padding-block: 0.625rem 0.75rem; }
+  #submit { min-width: 4.25rem; padding-inline: 0.875rem; }
+  #fresh { padding: 0.5rem 0.75rem; }
+  #fresh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Above the box: opening the filters must not move a button that is being pressed. */
+  .controls { order: -1; flex-wrap: nowrap; justify-content: flex-start; margin: 0 0 0.625rem; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; }
+  .pick { flex: 1 0 auto; font-size: 0; } /* "Any country" already says what it filters */
+  .pick select { flex: 1; max-width: 11rem; font-size: 0.9375rem; }
+  .asked #ask:not(:focus-within) .controls { display: none; }
+}
 
 .examples { padding: 0; list-style: none; }
 .examples button { width: 100%; padding: 0.75rem 0; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; line-height: 1.4; }

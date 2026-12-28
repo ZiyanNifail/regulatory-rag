@@ -15,20 +15,6 @@
 <body data-app="regradar" data-unit="federal documents">
   <header>
     <h1><a href="/">RegRadar</a></h1>
-    <form id="ask">
-      <div class="box">
-        <label for="question" class="hush">Your question about new US federal rules and proposals</label>
-        <textarea id="question" name="question" rows="1" minlength="3" maxlength="1000" required
-          enterkeyhint="send" placeholder="Ask what new US federal rules say"></textarea>
-        <button id="submit">Ask</button>
-      </div>
-      <div class="progress" hidden></div>
-      <div class="controls">
-        <label class="pick" hidden>Agency <select name="agency"><option value="">Any agency</option></select></label>
-        <label class="pick" hidden>Type <select name="type"><option value="">Any type</option></select></label>
-        <label class="pick" hidden>Year <select name="year"><option value="">Any year</option></select></label>
-      </div>
-    </form>
     <details id="apps" hidden>
       <summary>More apps</summary>
       <ul></ul>
@@ -41,7 +27,7 @@
     <section id="start">
       <div class="memo">
         <h2 id="topic">What new US federal rules and proposals say</h2>
-        <p id="about">Pick a file above, or ask your own question. Each answer comes with its documents, stamped with their deadlines.</p>
+        <p id="about">Pick a file above, or ask your own question below. Each answer comes with its documents, stamped with their deadlines.</p>
         <h3>Questions to try</h3>
         <ul class="examples">
           <li><button type="button">What recent rules affect how companies report cybersecurity incidents?</button></li>
@@ -81,5 +67,21 @@
     <p>Data: <a href="https://www.federalregister.gov/reader-aids/developer-resources/rest-api">FederalRegister.gov API</a> (US government works). Not the official legal edition; not affiliated with NARA or the Office of the Federal Register. Not legal advice.</p>
     <p>Answers are written by AI and can be wrong. Check the linked source before you rely on one.</p>
   </footer>
+
+  <form id="ask" aria-label="Ask a question">
+    <div class="progress" hidden></div>
+    <div class="box">
+      <button id="fresh" type="button" title="Clear this answer and start again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7" /></svg><span>New question</span></button>
+      <label for="question" class="hush">Your question about new US federal rules and proposals</label>
+      <textarea id="question" name="question" rows="1" minlength="3" maxlength="1000" required
+        enterkeyhint="send" placeholder="Ask about new US rules"></textarea>
+      <button id="submit">Ask</button>
+    </div>
+    <div class="controls">
+      <label class="pick" hidden>Agency <select name="agency"><option value="">Any agency</option></select></label>
+      <label class="pick" hidden>Type <select name="type"><option value="">Any type</option></select></label>
+      <label class="pick" hidden>Year <select name="year"><option value="">Any year</option></select></label>
+    </div>
+  </form>
 </body>
 </html>

@@ -20,12 +20,15 @@ export const extra = (source, { el }) => {
 };
 const short = (day) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
+const HOME = ["#topic", "#about", "#start .examples"];
 const OTHER = { name: "Your question" };
 let kit;
 let answered = null; // the file that holds the current answer
+let home = []; // what the page shows before a file is picked
 
 export function setup(tools) {
   kit = tools;
+  home = HOME.map((part) => [part, [...document.querySelector(part).childNodes]]);
   drawTabs(null);
 }
 
@@ -61,6 +64,13 @@ export function asked({ question }) {
   $("tabs").scrollLeft = $("tabs").querySelector("[aria-current]").offsetLeft - 16;
   $("agencies").hidden = true;
   $("today").textContent = date(today());
+}
+
+export function reset() {
+  answered = null;
+  for (const [part, nodes] of home) document.querySelector(part).replaceChildren(...nodes);
+  drawTabs(null);
+  kit.$("tabs").scrollLeft = 0;
 }
 
 export function changed(state, { done }) {
