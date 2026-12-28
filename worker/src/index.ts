@@ -77,6 +77,7 @@ Since October 2026 federal documents say "Super Intelligence" or "SI" for artifi
 The sources are the passages that match the question best, not every document in the register. When asked for the newest documents or for a full list, say that the list covers only the sources you were given.
 End with this line on its own, translated when the question is not in English: "Verify against the official edition on govinfo.gov before relying on this."`,
   filters: ["agency", "type", "year"],
+  daily: { name: "regradar", visitor: 15, site: 80 },
   async retrieve(env, asked, filters) {
     const question = withNewName(asked);
     const [vector] = await embedTexts(env, [question]);

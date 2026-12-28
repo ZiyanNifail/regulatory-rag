@@ -1,13 +1,14 @@
 // Shared file: identical in all five RAG repos.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handle } from "../src/core/ask";
 import { userMessage } from "../src/core/prompt";
 import type { AppSpec, Env, Hit } from "../src/core/types";
-import { ask, ctx, events, fakeAi, fakeEnv, hit, modelStream } from "./helpers";
+import { ask, ctx, events, fakeAi, fakeEnv, hit, modelStream, route } from "./helpers";
 
 const spec = (over: Partial<AppSpec> = {}): AppSpec => ({
   persona: "You are a test assistant.",
   filters: ["drug"],
+  daily: { name: "test", visitor: 15, site: 80 },
   retrieve: async () => [hit("a"), hit("b")],
   card: (h: Hit) => ({ extra: h.id }),
   facets: async () => ({ drug: ["x"] }),
@@ -17,7 +18,8 @@ const spec = (over: Partial<AppSpec> = {}): AppSpec => ({
 const run = (s: AppSpec, req: Request, env: Env = fakeEnv()) => handle(s, req, env, ctx());
 const failure = async (resp: Response) => [resp.status, ((await resp.json()) as any).error.code];
 
-afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
+beforeEach(() => { vi.stubGlobal("fetch", route({})); }); // the daily count
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe("a successful answer", () => {
   it("sends the sources first, then the model's stream unchanged", async () => {
@@ -123,6 +125,7 @@ describe("when the model has trouble", () => {
     const silent = new ReadableStream({ pull: () => new Promise(() => {}) });
     const ai = fakeAi((_input, id) => (id.includes("gemma") ? silent : modelStream("Backup")));
     const answer = run(spec(), ask({ question: "What?" }), fakeEnv({ AI: ai })).then((r) => r.text());
+    await vi.waitFor(() => expect(ai.calls).toHaveLength(1)); // the visitor is hashed first, in real time
     await vi.advanceTimersByTimeAsync(15_000);
     expect(await answer).toContain("Backup");
   });

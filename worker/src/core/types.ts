@@ -30,6 +30,9 @@ export interface AppSpec {
   persona: string;
   /** Filter keys a visitor may send. Anything else is dropped. */
   filters: string[];
+  /** The most questions a day, for each visitor and for the whole site. All sites share one AI allowance, so no
+   *  site may use up more than about half of it. `name` keeps this site's count apart in a shared database. */
+  daily: { name: string; visitor: number; site: number };
   /** Finds passages, best first. Return nothing when nothing is relevant enough. */
   retrieve(env: Env, question: string, filters: Filters): Promise<Hit[]>;
   /** Extra fields for a source card, added to id, title, url, snippet and score. */

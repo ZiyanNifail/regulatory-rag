@@ -24,7 +24,9 @@ let running = null;
 /** Longer than any normal pause. Without it, an answer that stalls would look busy forever. */
 const SILENCE_MS = 60_000;
 /** Problems that asking the same question again cannot fix. */
-const REWORD = new Set(["no_match", "bad_request", "refusal", "too_long"]);
+const REWORD = new Set(["no_match", "bad_request", "refusal", "too_long", "daily_limit", "site_limit"]);
+/** Limits get a popup as well, because a visitor has to wait before anything works again. */
+const LIMITS = { rate_limited: "Too many questions at once", daily_limit: "You have reached today's limit", site_limit: "This site has reached today's limit" };
 
 /** Builds an element. Text always goes in as text, never as HTML. */
 function el(tag, props = {}, ...children) {
@@ -139,6 +141,22 @@ function showNotice(problem, retry) {
   if (problem && retry) $("notice").append(el("button", { type: "button", className: "quiet", onclick: retry }, "Ask again"));
 }
 
+/** The popup for a limit. The browser's own dialog keeps the focus in it, and Escape closes it. */
+function showLimit({ code, message, retry_at: at }) {
+  const close = el("button", { type: "button", className: "close", onclick: () => popup.close() }, "OK");
+  const popup = el("dialog", { className: "limit", onclose: () => { popup.remove(); question.focus({ preventScroll: true }); } },
+    el("h2", { id: "limit-title" }, LIMITS[code]), el("p", {}, message), at && el("p", {}, again(new Date(at))), close);
+  popup.setAttribute("aria-labelledby", "limit-title");
+  document.body.append(popup);
+  popup.showModal();
+}
+/** When questions work again, by the visitor's own clock. */
+function again(time) {
+  const minutes = Math.max(1, Math.ceil((time - Date.now()) / 60_000));
+  const wait = minutes < 60 ? `${minutes} ${minutes === 1 ? "minute" : "minutes"}` : `${Math.round(minutes / 60)} ${Math.round(minutes / 60) === 1 ? "hour" : "hours"}`;
+  return `You can ask again in about ${wait}, at ${time.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true })}.`;
+}
+
 // --- asking ---------------------------------------------------------------------------------
 function busy(on) {
   $("submit").textContent = on ? "Stop" : "Ask";
@@ -231,6 +249,11 @@ async function ask(asked = read()) {
   $("copy").hidden = !state.text.trim();
   $("copy").onclick = () => copy(asked.question, state);
   busy(false);
+  if (problem?.code in LIMITS) {
+    if (!question.value) question.value = asked.question; // nothing was answered, so the question is not lost
+    fit();
+    showLimit(problem);
+  }
 }
 
 /** Clears the question, the answer and the filters. */
