@@ -14,13 +14,6 @@ import { citations, parse } from "./markdown.js";
 import * as site from "./site.js";
 import { newAnswer, outcome, readEvents, reduce } from "./stream.js";
 
-const APPS = [
-  ["medlabel", "MedLabel", "FDA drug labels"],
-  ["regradar", "RegRadar", "US federal rules and proposals"],
-  ["paperpilot", "PaperPilot", "Recent arXiv papers"],
-  ["jalan-jalan", "Jalan-Jalan", "Travel in Malaysia and Southeast Asia"],
-  ["datamy", "DataMY", "Malaysian official statistics"],
-];
 const $ = (id) => document.getElementById(id);
 const form = $("ask");
 const question = $("question");
@@ -339,21 +332,8 @@ async function loadMeta() {
   }
 }
 
-/** The apps are siblings: same address, different first part. Anywhere else the list stays hidden. */
-function linkApps() {
-  const current = document.body.dataset.app;
-  if (!location.hostname.startsWith(`${current}.`)) return;
-  const others = APPS.filter(([id]) => id !== current);
-  $("apps").querySelector("ul").append(...others.map(([id, name, about]) =>
-    el("li", {}, el("a", { href: `https://${location.hostname.replace(current, id)}/` }, el("strong", {}, name), about))));
-  $("apps").hidden = false;
-  document.addEventListener("click", ({ target }) => { if (!$("apps").contains(target)) $("apps").open = false; });
-  document.addEventListener("keydown", ({ key }) => { if (key === "Escape") $("apps").open = false; });
-}
-
 const kit = { $, el, link, date, count, fit, repaint() {} };
 site.setup?.(kit);
-linkApps();
 loadMeta();
 fit();
 document.fonts?.ready.then(fit);

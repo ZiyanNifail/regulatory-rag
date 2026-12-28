@@ -42,7 +42,6 @@ h1 { font-size: 1.75rem; font-weight: 700; }
 #question { flex: 1; min-width: 0; padding: 0.75rem 1.125rem; background: var(--page); color: var(--ink); border: 0; border-radius: 2px; font-size: 1.25rem; line-height: 1.4; }
 #submit { min-height: 3.375rem; border-radius: 2px; font-size: 1.1875rem; }
 #fresh { min-height: 3.375rem; border-radius: 2px; }
-#apps { font-size: 1rem; }
 .pick select { border-radius: 2px; }
 
 #tabs { position: relative; display: flex; gap: 0.375rem; padding: 0.25rem 1.125rem 0; overflow-x: auto; scrollbar-width: none; }
