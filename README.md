@@ -2,7 +2,7 @@
 
 Ask what new US rules and proposed rules say and get an answer that links to each Federal Register document, with its agencies, its effective date and its comment deadline.
 
-**Live:** https://regradar.ziyannifail1011.workers.dev
+**Live:** https://regradar.nifail-rag.workers.dev
 
 It follows six topics: artificial intelligence (federal documents say "super intelligence" since October 2026), cybersecurity incident reporting, consumer data privacy, anti-money laundering, export controls on semiconductors, and climate disclosure. Questions to try:
 
