@@ -73,7 +73,7 @@ You need a [Supabase](https://supabase.com) project, a [Cloudflare](https://dash
    npm run deploy
    ```
 
-   After this first time, a merge into `main` that changes `worker/` puts the site live by itself, and a pull request gets a preview link in the log of "Deploy the site".
+   After this first time, a merge into `main` that changes `worker/` puts the site live by itself. Pull requests get no public preview, because an old version would stay reachable on its link.
 
 To run it on your own machine, copy `.env.example` to `.env` for ingestion and `worker/.dev.vars.example` to `worker/.dev.vars` for the site:
 
