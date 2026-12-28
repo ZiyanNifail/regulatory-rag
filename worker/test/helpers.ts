@@ -60,13 +60,16 @@ export async function events(resp: Response): Promise<any[]> {
   return (await resp.text()).split("\n").filter((l) => l.startsWith("data: {")).map((l) => JSON.parse(l.slice(6)));
 }
 
-/** Routes fetch calls to the given handlers by hostname. */
+/** Routes fetch calls to the given handlers by hostname. The daily count of questions always says "ok" and is not
+ *  among the calls, unless there is a handler for "count". */
 export function route(handlers: Record<string, (req: Request) => Response | Promise<Response>>) {
   const calls: Request[] = [];
   const stub = async (input: RequestInfo | URL, init?: RequestInit) => {
     const req = new Request(input as any, init as any) as unknown as Request;
+    const count = req.url.endsWith("/rpc/rag_count_question");
+    if (count && !handlers.count) return Response.json("ok");
     calls.push(req);
-    const handler = handlers[new URL(req.url).hostname];
+    const handler = count ? handlers.count : handlers[new URL(req.url).hostname];
     if (!handler) throw new Error(`unexpected request to ${req.url}`);
     return handler(req);
   };

@@ -129,3 +129,38 @@ do $$ declare f text; begin
     execute format('grant execute on function public.%s to anon, authenticated, service_role', f);
   end loop;
 end $$;
+
+-- How many questions were asked today. This part is identical in all five RAG repos, which can share a database.
+-- The Worker counts a question before it is answered. A day runs from midnight to midnight UTC, like the free
+-- allowance of Workers AI. `visitor` is a keyed hash that changes every day, never an address; '' is the whole site.
+create table if not exists rag.questions_asked (
+  site text not null,
+  day date not null,
+  visitor text not null,
+  asked int not null,
+  primary key (site, day, visitor)
+);
+alter table rag.questions_asked enable row level security;
+
+-- Counts one question and returns 'ok', or returns which limit is used up: 'visitor' or 'site'.
+create or replace function public.rag_count_question(site text, visitor text, visitor_limit int, site_limit int)
+returns text language plpgsql security definer set search_path = rag, pg_temp as $$
+#variable_conflict use_column
+declare
+  today constant date := (now() at time zone 'utc')::date;
+  total int;
+begin
+  if coalesce($1, '') = '' or coalesce($2, '') = '' then raise exception 'site and visitor are required'; end if;
+  -- One statement each, so that questions sent at the same moment cannot slip past a limit together.
+  insert into questions_asked as q values ($1, today, $2, 1)
+    on conflict (site, day, visitor) do update set asked = q.asked + 1 where q.asked < $3;
+  if not found then return 'visitor'; end if;
+  insert into questions_asked as q values ($1, today, '', 1)
+    on conflict (site, day, visitor) do update set asked = q.asked + 1 where q.asked < $4
+    returning q.asked into total;
+  if not found then return 'site'; end if;
+  if total = 1 then delete from questions_asked q where q.site = $1 and q.day < today; end if;
+  return 'ok';
+end $$;
+revoke all on function public.rag_count_question(text, text, int, int) from public;
+grant execute on function public.rag_count_question(text, text, int, int) to anon, authenticated, service_role;

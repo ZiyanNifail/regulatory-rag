@@ -58,11 +58,12 @@ If a document's text cannot be fetched after several tries, the run finishes the
 
 You need a [Supabase](https://supabase.com) project, a [Cloudflare](https://dash.cloudflare.com) account and Node 24.
 
-1. **Database.** Run `db/schema.sql` in the Supabase SQL editor. It creates the table, the read functions the site uses, and a role named `rag_ingest` that can write to this table. Give that role a login and a password of your own:
+1. **Database.** Run `db/schema.sql` in the Supabase SQL editor. It creates the table, the read functions the site uses, a daily count of questions, and a role named `rag_ingest` that can write to this table. Give that role a login and a password of your own:
    `alter role rag_ingest login password '...';`
 2. **Index.** Add these repository secrets on GitHub, then run the workflow "Update the index" from the Actions tab. It also runs from Tuesday to Saturday at 01:30 UTC, after each US weekday's edition. GitHub pauses scheduled workflows in a public repository after 60 days without a commit; the Actions tab then shows a button to turn them on again.
    - `DATABASE_URL`: the session pooler connection string (port 5432) for `rag_ingest`, in the form `postgresql://rag_ingest.<project-ref>:<password>@<pooler host>:5432/postgres`
    - `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`: the token needs the permissions "Workers AI: Read" and, to deploy from GitHub, "Workers Scripts: Edit" and "Account Settings: Read"
+   - `CLOUDFLARE_AI_TOKEN`: optional, a second token with only "Workers AI: Read". The workflow then uses it instead, so that a job that installs Python packages cannot deploy
 3. **Site.** Put your project's address in `SUPABASE_URL` in `worker/wrangler.jsonc`, then:
 
    ```bash
@@ -86,6 +87,17 @@ Options for ingestion, also offered by the workflow:
 
 - `--topics "quantum computing"` adds documents on other topics once. To follow a topic for good, add it to `TOPICS` in `app/sources.py`.
 - `--days 120` reads everything from that many days again. Use it after changing how documents are split.
+
+Python packages are pinned with their hashes. To change or update them, edit `requirements.in`, then run:
+
+```bash
+uv pip compile --universal --python-version 3.12 --generate-hashes --upgrade requirements.in -o requirements.txt
+uv pip compile --universal --python-version 3.12 --generate-hashes --upgrade requirements-dev.in -o requirements-dev.txt
+```
+
+## Limits
+
+Each visitor can ask five questions a minute and 15 a day, and the site answers 80 questions a day in total. The numbers are in `worker/wrangler.jsonc` and `daily` in `worker/src/index.ts`. A day starts at midnight UTC, when the free allowance of Workers AI does. The database counts the questions under a keyed hash of the visitor's address that changes every day, and does not store the address.
 
 ## Tests
 

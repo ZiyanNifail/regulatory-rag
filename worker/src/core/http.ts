@@ -2,7 +2,7 @@
 
 /** A failure with a message that is safe to show a visitor. Details go to the log, not the response. */
 export class AppError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
+  constructor(readonly status: number, readonly code: string, message: string, readonly retryAt?: string) {
     super(message);
   }
 }
@@ -12,8 +12,8 @@ export function errorResponse(error: unknown): Response {
     console.error("unexpected error", error);
     error = new AppError(500, "internal", "Something went wrong on our side. Try again in a moment.");
   }
-  const { status, code, message } = error as AppError;
-  return Response.json({ error: { code, message } }, { status, headers: { "cache-control": "no-store" } });
+  const { status, code, message, retryAt } = error as AppError;
+  return Response.json({ error: { code, message, retry_at: retryAt } }, { status, headers: { "cache-control": "no-store" } });
 }
 
 const encoder = new TextEncoder();

@@ -1,6 +1,7 @@
 // Shared file: identical in all five RAG repos.
 import { notReady } from "./db";
 import { AppError, errorResponse, eventStream, SSE_HEADERS, sseBytes } from "./http";
+import { limitPerDay, limitPerMinute } from "./limits";
 import { streamAnswer } from "./llm";
 import { systemPrompt, userMessage } from "./prompt";
 import type { AppSpec, Env, Filters, Hit } from "./types";
@@ -26,11 +27,9 @@ export async function handle(spec: AppSpec, request: Request, env: Env, ctx: Exe
 }
 
 async function ask(spec: AppSpec, request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-  // Cloudflare sets this header itself; a visitor cannot forge it, unlike X-Forwarded-For.
-  const { success } = await env.ASK_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
-  if (!success) throw new AppError(429, "rate_limited", "You have asked several questions in the last minute. Wait a moment, then ask again.");
-
+  await limitPerMinute(request, env);
   const { question, filters } = await readQuestion(request, spec.filters);
+  await limitPerDay(spec, request, env);
   if (spec.answer) return spec.answer(env, question, filters, ctx);
 
   const hits = await spec.retrieve(env, question, filters);
