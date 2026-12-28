@@ -62,7 +62,7 @@ You need a [Supabase](https://supabase.com) project, a [Cloudflare](https://dash
    `alter role rag_ingest login password '...';`
 2. **Index.** Add these repository secrets on GitHub, then run the workflow "Update the index" from the Actions tab. It also runs from Tuesday to Saturday at 01:30 UTC, after each US weekday's edition. GitHub pauses scheduled workflows in a public repository after 60 days without a commit; the Actions tab then shows a button to turn them on again.
    - `DATABASE_URL`: the session pooler connection string (port 5432) for `rag_ingest`, in the form `postgresql://rag_ingest.<project-ref>:<password>@<pooler host>:5432/postgres`
-   - `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`: the token needs the "Workers AI: Read" permission
+   - `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`: the token needs the permissions "Workers AI: Read" and, to deploy from GitHub, "Workers Scripts: Edit" and "Account Settings: Read"
 3. **Site.** Put your project's address in `SUPABASE_URL` in `worker/wrangler.jsonc`, then:
 
    ```bash
@@ -71,6 +71,8 @@ You need a [Supabase](https://supabase.com) project, a [Cloudflare](https://dash
    npx wrangler secret put SUPABASE_KEY   # the publishable key, not the secret one
    npm run deploy
    ```
+
+   After this first time, a merge into `main` that changes `worker/` puts the site live by itself, and a pull request gets a preview link in the log of "Deploy the site".
 
 To run it on your own machine, copy `.env.example` to `.env` for ingestion and `worker/.dev.vars.example` to `worker/.dev.vars` for the site:
 
